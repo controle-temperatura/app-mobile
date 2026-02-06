@@ -1,6 +1,6 @@
+import { Feather } from "@expo/vector-icons";
 import { ThemedText } from "../themed-text";
 import { ThemedView } from "../themed-view";
-import { Feather } from "@expo/vector-icons";
 
 interface AlertComponentProps {
     title: string;
@@ -18,9 +18,9 @@ export function AlertComponent({ title, description, item, registeredTemperature
                 <Feather name="alert-triangle" size={20} color={type === "CRITICAL" ? "red" : "yellow"} />
                 <ThemedText className={`text-lg font-bold ${type === "CRITICAL" ? "text-red-500" : "text-yellow-500"}`}>{title}</ThemedText>
             </ThemedView>
-            <ThemedView className="flex flex-row gap-1 bg-transparent">
-                <ThemedText className="text-md text-foreground font-bold">{item}</ThemedText>
-                <ThemedText className="text-md text-foreground">{description}</ThemedText>
+            <ThemedView className="flex flex-row gap-1 bg-transparent flex-1">
+                <ThemedText className="text-md text-foreground font-bold" numberOfLines={1} ellipsizeMode="tail">{item}</ThemedText>
+                <ThemedText className="text-md text-foreground flex-1" numberOfLines={1} ellipsizeMode="tail">{description}</ThemedText>
             </ThemedView>
             <ThemedView className="flex flex-row justify-between w-full mt-2 bg-transparent">
                 <ThemedText className="text-md text-foreground font-bold">Temperatura registrada:</ThemedText>

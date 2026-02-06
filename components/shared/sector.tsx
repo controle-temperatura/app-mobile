@@ -1,40 +1,32 @@
+import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import * as LucideIcons from 'lucide-nativewind';
-import { CircleIcon } from 'lucide-nativewind';
-import { useEffect } from 'react';
+import { UtensilsCrossedIcon } from 'lucide-nativewind';
 
 type SectorData = {
-  name: string;
-  icon?: string;
+    name: string;
+    icon?: string;
 };
 
 export function Sector({ sector }: { sector: SectorData }) {
-  const iconKey = sector.icon ?? 'Circle';
-  
-  useEffect(() => {
-    console.log("SETOR", sector);
-    console.log("ICON KEY", iconKey);
-  }, [sector, iconKey])
+    const iconKey = sector.icon ?? 'Circle';
+    
+    const iconsMap = LucideIcons as any;
+    const IconComponent = iconsMap[iconKey];
 
-  // Dynamically get the icon component with proper fallback
-  const iconsMap = LucideIcons as any;
-  const IconComponent = iconsMap[iconKey];
+    if (!IconComponent ) {
+        return (
+            <ThemedView className="flex-col items-center justify-center gap-2">
+                <UtensilsCrossedIcon size={40} color="#0f172a" />
+                <ThemedText className="text-lg text-center font-medium">{sector.name}</ThemedText>
+            </ThemedView>
+        );
+    }
 
-  console.log("ICON COMPONENT", IconComponent);
-  
-  // If icon not found, use CircleIcon as fallback
-  if (!IconComponent || typeof IconComponent !== 'function') {
-    console.warn(`Icon "${iconKey}" not found, using CircleIcon fallback`);
     return (
-      <ThemedView className="flex-row items-center gap-3 w-full h-full">
-        <CircleIcon size={40} color="#0f172a" />
-      </ThemedView>
+        <ThemedView className="flex-col items-center justify-center gap-2 aspect-square">
+            <IconComponent size={40} color="#0f172a" />
+            <ThemedText className="text-lg text-center font-semibold" numberOfLines={1} ellipsizeMode="tail">{sector.name}</ThemedText>
+        </ThemedView>
     );
-  }
-
-  return (
-    <ThemedView className="flex-row items-center gap-3 w-full h-full">
-      <IconComponent size={40} color="#0f172a" />
-    </ThemedView>
-  );
 }

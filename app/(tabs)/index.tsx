@@ -6,8 +6,8 @@ import { ThemedView } from '@/components/themed-view';
 import { useAuth } from '@/hooks/use-auth';
 import { api } from '@/lib/api';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
-import { Link } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { Link, useFocusEffect } from 'expo-router';
+import { useCallback, useState } from 'react';
 
 export default function HomeScreen() {
     const { logout } = useAuth();
@@ -27,7 +27,8 @@ export default function HomeScreen() {
     const fetchUserMeasurements = async () => {
         setIsLoading(true);
         try {
-            const response: any = await api.get(`/users/measurements?date=${dateForRequest}`);
+            const timestamp = new Date().getTime();
+            const response: any = await api.get(`/users/measurements?date=${dateForRequest}&_t=${timestamp}`);
             setUserMeasurements(response);
         } catch (error) {
             console.error(error);
@@ -40,7 +41,8 @@ export default function HomeScreen() {
         setIsLoading(true);
         
         try {
-            const response: any = await api.get(`/alerts/home?date=${dateForRequest}`);
+            const timestamp = new Date().getTime();
+            const response: any = await api.get(`/alerts/home?date=${dateForRequest}&_t=${timestamp}`);
             setAlerts(response || []);
         } catch (error) {
             console.error('Error fetching alerts:', error);
@@ -50,10 +52,13 @@ export default function HomeScreen() {
         }
     }
 
-    useEffect(() => {
-        fetchUserMeasurements();
-        fetchAlerts();
-    }, []);
+    useFocusEffect(
+        useCallback(() => {
+            console.log('Home screen focused, fetching data...');
+            fetchUserMeasurements();
+            fetchAlerts();
+        }, [])
+    );
 
     return (
         <ScrollView className="flex-1">

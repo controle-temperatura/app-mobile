@@ -1,9 +1,9 @@
 import { ThemedText } from "@/components/themed-text";
 import { ThemedView } from "@/components/themed-view";
 import { api } from "@/lib/api";
-import { router, useLocalSearchParams } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { ChevronLeftIcon } from "lucide-nativewind";
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { Pressable, ScrollView, TextInput } from "react-native";
 import Toast from "react-native-toast-message";
 
@@ -18,10 +18,13 @@ export default function RegisterTemperatureScreen() {
     const [temperature, setTemperature] = useState<number>('0');
     const [observations, setObservations] = useState<string>('');
 
+    const [isRegistering, setIsRegistering] = useState(false);
+
     const fetchFoods = async () => {
         setIsLoading(true);
         try {
-            const response: any = await api.get(`/sectors/${sectorId}/foods`);
+            const timestamp = new Date().getTime();
+            const response: any = await api.get(`/sectors/${sectorId}/foods?_t=${timestamp}`);
             setSector(response);
             setFoods(response.foods);
         } catch (error) {
@@ -32,7 +35,7 @@ export default function RegisterTemperatureScreen() {
     };
 
     const handleRegisterTemperature = async () => {
-        setIsLoading(true);
+        setIsRegistering(true);
         console.log(selectedFood, temperature, observations);
         try {
             const response: any = await api.post(`/temperature-records`, {
@@ -55,13 +58,16 @@ export default function RegisterTemperatureScreen() {
                 text2: 'Erro ao registrar temperatura'
             });
         } finally {
-            setIsLoading(false);
+            setIsRegistering(false);
         }
     }
 
-    useEffect(() => {
-        fetchFoods();
-    }, [sectorId]);
+    useFocusEffect(
+        useCallback(() => {
+            console.log('Sector detail screen focused, fetching foods...');
+            fetchFoods();
+        }, [sectorId])
+    );
 
     return (
         <ScrollView className="flex-1">
@@ -113,8 +119,8 @@ export default function RegisterTemperatureScreen() {
                     />
                 </ThemedView>
 
-                <Pressable className="bg-foreground py-3.5 rounded-[10px] items-center mt-4 text-primary-foreground mb-9" onPress={handleRegisterTemperature}>
-                    <ThemedText className="text-lg font-bold text-primary-foreground">Registrar Temperatura</ThemedText>
+                <Pressable disabled={isRegistering} className="bg-foreground py-3.5 rounded-[10px] items-center mt-4 text-primary-foreground mb-9" onPress={handleRegisterTemperature}>
+                    <ThemedText className="text-lg font-bold text-primary-foreground">{isRegistering ? 'Registrando...' : 'Registrar Temperatura'}</ThemedText>
                 </Pressable>
             </ThemedView>
         </ScrollView>

@@ -2,9 +2,9 @@ import { Sector } from '@/components/shared/sector';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { api } from '@/lib/api';
-import { Link, router } from 'expo-router';
+import { Link, router, useFocusEffect } from 'expo-router';
 import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-nativewind';
-import { useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, View } from 'react-native';
 
 export default function SectorsScreen() {
@@ -16,7 +16,8 @@ export default function SectorsScreen() {
     const fetchData = async (page: number) => {
         setIsLoading(true);
         try {
-            const response: any = await api.get(`/sectors/active?page=${page}&limit=9`);
+            const timestamp = new Date().getTime();
+            const response: any = await api.get(`/sectors/active?page=${page}&limit=9&_t=${timestamp}`);
             setSectors(response.sectors);
             setTotalPages(response.totalPages || 1);
         } catch (error) {
@@ -27,9 +28,12 @@ export default function SectorsScreen() {
         }
     };
 
-    useEffect(() => {
-        fetchData(currentPage);
-    }, [currentPage]);
+    useFocusEffect(
+        useCallback(() => {
+            console.log('Sectors screen focused, fetching data...');
+            fetchData(currentPage);
+        }, [currentPage])
+    );
 
     const handleNextPage = () => {
         if (currentPage < totalPages) {

@@ -44,6 +44,8 @@ export async function apiRequest<T>(
 
   const defaultHeaders: HeadersInit = {
     'Content-Type': 'application/json',
+    'Cache-Control': 'no-cache, no-store, must-revalidate',
+    'Pragma': 'no-cache',
   };
 
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
@@ -53,6 +55,7 @@ export async function apiRequest<T>(
       ...headers,
     },
     credentials: 'include',
+    cache: 'no-store',
   });
 
   if (response.status === 401 && requiresAuth && !_retry) {
